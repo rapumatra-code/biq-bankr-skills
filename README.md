@@ -17,7 +17,25 @@ contacted, and no private key ever touches the repo or the chat.
 | `skills/biq-spend-guard` | Price-check + budget cap before any paid call; receipt after |
 | `skills/biq-risk-checklist` | Brief data → pre-trade risk checklist with a plain verdict |
 
-## Quick start (the paid call)
+## Quick start (the paid call) — two paths
+
+Both paths make exactly one paid call to
+`GET https://www.blockchainiq.co/api/x402/v1/brief` for exactly $0.01 USDC
+(10000 atomic) via x402 `exact`, and refuse anything else.
+
+### Path A — Solana + Phantom (recommended, no private key)
+
+Open [`signer.html`](signer.html) in the Phantom in-app browser (hosted
+copy linked from the repo's GitHub Pages). The page fetches the live 402
+challenge, validates it against pinned official values in
+`src/solana-guard.js` (scheme `exact`, Solana mainnet, amount `10000`,
+official USDC mint, official `payTo`, official sponsor `feePayer`), builds
+the canonical transaction (compute-budget limit/price, `TransferChecked`,
+memo), and asks Phantom to sign. The sponsor pays the network fee, so the
+wallet only needs $0.01 USDC on Solana. No private key is requested,
+stored, or sent anywhere.
+
+### Path B — Base + Node (developer)
 
 Requires Node ≥ 20 and a Base wallet holding at least $0.01 USDC.
 
@@ -26,11 +44,9 @@ npm install
 PRIVATE_KEY=0x... npm run paid-call
 ```
 
-This makes exactly one paid call to
-`GET https://www.blockchainiq.co/api/x402/v1/brief` ($0.01 USDC on Base via
-x402) and prints the digest plus the raw brief. The x402 authorization is
-capped at 10000 atomic USDC ($0.01) in code, so a mispriced challenge
-cannot charge more.
+The key is read from your own environment only — never paste it into chat,
+an issue, or the repo. The x402 authorization is capped at 10000 atomic
+USDC ($0.01) in code, so a mispriced challenge cannot charge more.
 
 ## Tests
 
@@ -38,9 +54,10 @@ cannot charge more.
 npm test
 ```
 
-8 tests, no network, no wallet: cap refusal before any request, 402
+12 tests, no network, no wallet: cap refusal before any request, 402
 handling without retry, network-failure no-retry (double-charge guard),
-host allowlist, digest formatting.
+host allowlist, digest formatting, and the Solana guard (exact $0.01,
+official mint/recipient/fee-payer, anything else refused).
 
 ## Design notes
 
