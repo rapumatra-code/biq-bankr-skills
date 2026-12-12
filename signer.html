@@ -33,7 +33,12 @@ import { selectSolanaRequirement, USDC_MINT, BIQ_PAY_TO, BIQ_FEE_PAYER }
   from "./src/solana-guard.js";
 
 const BRIEF = "https://www.blockchainiq.co/api/x402/v1/brief";
-const RPC = "https://api.mainnet-beta.solana.com";
+// api.mainnet-beta.solana.com returns 403 "Access forbidden" for token
+// balance methods from browsers, so balance is not pre-checked here:
+// if USDC is insufficient the facilitator simulation fails and nothing
+// is charged. Blockhash tries public RPCs in order.
+const RPCS = ["https://solana-rpc.publicnode.com",
+              "https://api.mainnet-beta.solana.com"];
 const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 const MEMO_PROGRAM = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
@@ -50,12 +55,18 @@ if (!provider?.isPhantom) {
 }
 
 async function rpc(method, params) {
-  const r = await fetch(RPC, { method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-  const j = await r.json();
-  if (j.error) throw new Error(method + ": " + j.error.message);
-  return j.result;
+  let last;
+  for (const url of RPCS) {
+    try {
+      const r = await fetch(url, { method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const j = await r.json();
+      if (j.error) throw new Error(method + ": " + j.error.message);
+      return j.result;
+    } catch (e) { last = e; }
+  }
+  throw last;
 }
 
 btn.onclick = async () => {
@@ -80,10 +91,8 @@ btn.onclick = async () => {
       new solanaWeb3.PublicKey(ATA_PROGRAM))[0];
     const source = ata(user), dest = ata(new solanaWeb3.PublicKey(BIQ_PAY_TO));
 
-    const bal = await rpc("getTokenAccountBalance", [source.toBase58()]);
-    if (BigInt(bal.value.amount) < 10000n)
-      throw new Error("Saldo USDC Solana kurang dari 0,01.");
-    log("Saldo USDC cukup: " + bal.value.uiAmountString);
+    log("Cek saldo dilewati (RPC publik menolaknya); bila USDC kurang, " +
+        "simulasi facilitator gagal dan tidak ada yang terpotong.");
 
     // 3) Build canonical exact tx: CU limit, CU price, TransferChecked, Memo.
     const data = new Uint8Array(10);
