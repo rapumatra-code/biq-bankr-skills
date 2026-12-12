@@ -1,0 +1,1 @@
+{"dependencies":{"viem":"2.58.13","x402-fetch":"1.2.0"},"description":"Bankr skills package for the Blockchain IQ x402 API with a hard spend guard","engines":{"node":">=20"},"license":"MIT","name":"biq-bankr-skills","scripts":{"paid-call":"node src/paid-call.js","test":"node --test"},"type":"module","version":"1.0.0"}
