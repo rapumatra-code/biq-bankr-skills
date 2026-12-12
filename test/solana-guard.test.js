@@ -7,6 +7,8 @@ import {
   USDC_MINT,
   BIQ_PAY_TO,
   BIQ_FEE_PAYER,
+  COMPUTE_UNIT_LIMIT,
+  COMPUTE_UNIT_PRICE_MICROLAMPORTS,
 } from "../src/solana-guard.js";
 
 const good = () => ({
@@ -47,6 +49,15 @@ test("refuses wrong recipient, mint, fee payer, or scheme", () => {
   for (const b of bad) {
     assert.throws(() => selectSolanaRequirement([b]), SolanaGuardError);
   }
+});
+
+test("compute budget stays within facilitator caps", () => {
+  // Older @x402/svm facilitators reject price > 5 microLamports and
+  // limit > 60000 units; official client defaults are 1 and 20000.
+  assert.ok(COMPUTE_UNIT_PRICE_MICROLAMPORTS <= 5);
+  assert.ok(COMPUTE_UNIT_LIMIT <= 60000);
+  assert.equal(COMPUTE_UNIT_PRICE_MICROLAMPORTS, 1);
+  assert.equal(COMPUTE_UNIT_LIMIT, 20000);
 });
 
 test("refuses missing or duplicated Solana options", () => {
