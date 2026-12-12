@@ -12,6 +12,13 @@ export const BIQ_PAY_TO = "HJF8qQWbgwHM3yzVSnsGDupTaZ2mfpjwwyzUfgqwvZUu";
 export const BIQ_FEE_PAYER = "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP";
 export const AMOUNT_ATOMIC = "10000"; // exactly $0.01 USDC (6 decimals)
 export const USDC_DECIMALS = 6;
+// Facilitator compute-budget caps (older @x402/svm / PayAI facilitators):
+// SetComputeUnitLimit <= 60000 and SetComputeUnitPrice <= 5 microLamports.
+// The official exact client defaults are 20000 units and 1 microLamport.
+// A price of 1000 microLamports was rejected with HTTP 402 on 2026-12-12
+// (no funds moved), so stay at the official defaults.
+export const COMPUTE_UNIT_LIMIT = 20000;
+export const COMPUTE_UNIT_PRICE_MICROLAMPORTS = 1;
 
 export class SolanaGuardError extends Error {}
 
