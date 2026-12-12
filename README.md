@@ -25,10 +25,11 @@ Both paths make exactly one paid call to
 
 ### Path A — Solana + Phantom (recommended, no private key)
 
-Open [`signer.html`](signer.html) in the Phantom in-app browser (hosted
-copy linked from the repo's GitHub Pages). The page fetches the live 402
-challenge, validates it against pinned official values in
-`src/solana-guard.js` (scheme `exact`, Solana mainnet, amount `10000`,
+Open [`signer.html`](signer.html) in the Phantom in-app browser. The
+page is a single self-contained file (the guard from
+`src/solana-guard.js` is inlined verbatim) so any static host can serve
+it. The page fetches the live 402 challenge and validates it against
+the pinned official values (scheme `exact`, Solana mainnet, amount `10000`,
 official USDC mint, official `payTo`, official sponsor `feePayer`), builds
 the canonical transaction (compute-budget limit/price, `TransferChecked`,
 memo), and asks Phantom to sign. The sponsor pays the network fee, so the
